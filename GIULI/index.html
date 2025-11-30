@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Galería de Fotos</title>
+    <style>
+        /* ESTILOS CSS */
+        
+        /* Reset básico */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: #121212; /* Fondo oscuro elegante */
+            color: white;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden; /* Evita scroll bars */
+        }
+
+        /* Contenedor principal */
+        #gallery-container {
+            display: flex;
+            flex: 1;
+            position: relative;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Estilo de la imagen */
+        #main-image {
+            max-width: 100%;
+            max-height: 85vh; /* Ocupa máximo el 85% de la altura */
+            object-fit: contain; /* Asegura que la foto se vea completa sin estirarse */
+            transition: opacity 0.3s ease-in-out;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            border-radius: 8px;
+        }
+
+        /* Botones de navegación */
+        .nav-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background-color: rgba(255, 255, 255, 0.15);
+            color: white;
+            border: none;
+            padding: 20px;
+            cursor: pointer;
+            font-size: 24px;
+            border-radius: 50%;
+            transition: background-color 0.3s, transform 0.2s;
+            z-index: 10;
+            
+            /* Para móviles: área táctil grande */
+            width: 60px;
+            height: 60px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            user-select: none;
+        }
+
+        .nav-btn:hover {
+            background-color: rgba(255, 255, 255, 0.4);
+        }
+
+        .nav-btn:active {
+            transform: translateY(-50%) scale(0.95);
+        }
+
+        #prev-btn {
+            left: 20px;
+        }
+
+        #next-btn {
+            right: 20px;
+        }
+
+        /* Contador de fotos (opcional, parte inferior) */
+        #counter {
+            position: absolute;
+            bottom: 20px;
+            background-color: rgba(0, 0, 0, 0.5);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+        }
+
+        /* RESPONSIVE: Ajustes para celular */
+        @media (max-width: 768px) {
+            .nav-btn {
+                padding: 15px;
+                width: 50px;
+                height: 50px;
+                font-size: 18px;
+            }
+            #prev-btn { left: 10px; }
+            #next-btn { right: 10px; }
+            
+            #main-image {
+                max-width: 95%; /* Más ancho en celular */
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="gallery-container">
+        <!-- Botón Izquierdo -->
+        <button id="prev-btn" class="nav-btn" aria-label="Anterior">&#10094;</button>
+        
+        <!-- Imagen Principal -->
+        <img id="main-image" src="" alt="Foto de galería">
+        
+        <!-- Contador -->
+        <div id="counter">Cargando...</div>
+
+        <!-- Botón Derecho -->
+        <button id="next-btn" class="nav-btn" aria-label="Siguiente">&#10095;</button>
+    </div>
+
+    <script>
+        // LÓGICA JAVASCRIPT
+
+        // 1. Lista de tus archivos basada en tu captura de pantalla
+        // Nota: Asegúrate de que las mayúsculas/minúsculas coincidan exactamente con tus archivos
+        const photos = [
+            'fotos/1.jpg',
+            'fotos/2.jpg',
+            'fotos/3.jpg',
+            'fotos/4.jpg',
+            'fotos/5.jpg',
+            'fotos/6.jpg',
+            'fotos/7.jpg'
+        ];
+
+        let currentIndex = 0;
+        const imgElement = document.getElementById('main-image');
+        const counterElement = document.getElementById('counter');
+
+        // Función para actualizar la imagen
+        function updateImage() {
+            // Efecto visual simple (opacidad)
+            imgElement.style.opacity = 0;
+
+            setTimeout(() => {
+                const photoPath = photos[currentIndex];
+                imgElement.src = photoPath;
+                counterElement.innerText = `${currentIndex + 1} / ${photos.length}`;
+                imgElement.style.opacity = 1;
+            }, 150);
+        }
+
+        // Evento: Botón Siguiente
+        document.getElementById('next-btn').addEventListener('click', () => {
+            currentIndex++;
+            if (currentIndex >= photos.length) {
+                currentIndex = 0; // Vuelve al principio si llega al final
+            }
+            updateImage();
+        });
+
+        // Evento: Botón Anterior
+        document.getElementById('prev-btn').addEventListener('click', () => {
+            currentIndex--;
+            if (currentIndex < 0) {
+                currentIndex = photos.length - 1; // Va al final si está en el principio
+            }
+            updateImage();
+        });
+
+        // Evento: Teclas del teclado (Flechas) para PC
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight') document.getElementById('next-btn').click();
+            if (e.key === 'ArrowLeft') document.getElementById('prev-btn').click();
+        });
+
+        // --- SISTEMA DE SEGURIDAD PARA LA PREVISUALIZACIÓN ---
+        // (Esto es solo para que el código no se vea roto si no encuentra tus carpetas locales)
+        imgElement.onerror = function() {
+            console.warn("No se encontró la imagen local: " + this.src);
+            // Usamos una imagen de placeholder si la local falla
+            this.src = `https://picsum.photos/seed/${currentIndex + 1}/800/600`;
+            this.alt = "Imagen no encontrada (Asegúrate de que la carpeta 'fotos' exista)";
+        };
+
+        // Cargar la primera imagen al iniciar
+        updateImage();
+
+    </script>
+</body>
+</html>
